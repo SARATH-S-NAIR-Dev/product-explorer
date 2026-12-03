@@ -10,21 +10,23 @@ import '../../features/products/presentation/pages/product_detail_page.dart';
 import '../../features/products/presentation/pages/product_list_page.dart';
 import '../di/injection_container.dart';
 
-/// Centralized route paths for [GoRouter].
+/// Centralized route paths used by [GoRouter].
 class AppRoutes {
   AppRoutes._();
 
   static const String productList = '/';
   static const String productDetail = '/products/:id';
 
+  /// Builds a concrete detail route path for a specific [id].
   static String productDetailPath(int id) => '/products/$id';
 }
 
-/// Centralized [GoRouter] configuration and navigation helpers.
+/// Centralized [GoRouter] configuration and navigation helper methods.
 class AppRouter {
   AppRouter._();
 
-  /// Navigates to the product detail screen for [product].
+  /// Navigates to the product detail screen, passing [product] as extra data
+  /// so the UI can display initial info immediately while refreshing from API.
   static Future<void> toProductDetail(BuildContext context, Product product) {
     return context.push<void>(
       AppRoutes.productDetailPath(product.id),
@@ -32,19 +34,21 @@ class AppRouter {
     );
   }
 
-  /// Creates the application [GoRouter] instance.
+  /// Creates the [GoRouter] instance (accepts [productListBuilder] for tests).
   static GoRouter createRouter({
     WidgetBuilder? productListBuilder,
   }) {
     return GoRouter(
       initialLocation: AppRoutes.productList,
       routes: [
+        // Home route: product listing screen.
         GoRoute(
           path: AppRoutes.productList,
           builder: (context, state) =>
               productListBuilder?.call(context) ??
               const ProductListPage(onProductTap: toProductDetail),
         ),
+        // Detail route: reads `:id` from the URL and optional Product from extra.
         GoRoute(
           path: AppRoutes.productDetail,
           builder: (context, state) {
@@ -53,10 +57,12 @@ class AppRouter {
             final initialProduct = extra is Product ? extra : null;
             final productId = id ?? initialProduct?.id;
 
+            // Show fallback screen if the route has no valid product ID.
             if (productId == null) {
               return _RouteNotFoundPage(location: state.uri.toString());
             }
 
+            // Scope a fresh ProductDetailBloc to this route; it closes on pop.
             return BlocProvider<ProductDetailBloc>(
               create: (_) => sl<ProductDetailBloc>()
                 ..add(
@@ -70,6 +76,7 @@ class AppRouter {
           },
         ),
       ],
+      // Fallback page for any unknown URL path.
       errorBuilder: (context, state) => _RouteNotFoundPage(
         location: state.uri.toString(),
       ),
@@ -77,6 +84,7 @@ class AppRouter {
   }
 }
 
+/// Simple fallback page shown when an invalid or unknown route is requested.
 class _RouteNotFoundPage extends StatelessWidget {
   const _RouteNotFoundPage({this.location});
 

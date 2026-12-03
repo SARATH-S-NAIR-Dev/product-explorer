@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_strings.dart';
+import '../theme/app_theme.dart';
 
-/// Reusable empty state view with optional action button.
+/// Reusable centered empty-state view with an icon, title, subtitle,
+/// and an optional action button (e.g., Clear Search or Refresh).
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -63,7 +65,7 @@ class EmptyStateView extends StatelessWidget {
   }
 }
 
-/// Reusable error state view with a prominent retry button.
+/// Reusable centered error-state view with a prominent Retry button.
 class ErrorStateView extends StatelessWidget {
   const ErrorStateView({
     super.key,
@@ -116,6 +118,58 @@ class ErrorStateView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Compact warning banner displayed when showing cached data offline.
+class OfflineBanner extends StatelessWidget {
+  const OfflineBanner({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      color: AppTheme.warningBannerBackground,
+      child: Row(
+        children: [
+          const Icon(
+            Icons.wifi_off_rounded,
+            size: 16,
+            color: AppTheme.warningBannerForeground,
+          ),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              AppStrings.noInternetConnection,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.warningBannerForeground,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(
+              foregroundColor: AppTheme.warningBannerForeground,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text(
+              AppStrings.retry,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

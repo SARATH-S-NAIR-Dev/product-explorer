@@ -6,6 +6,8 @@ import '../../../../core/widgets/rating_badge.dart';
 import '../../domain/entities/product.dart';
 
 /// Card displaying product summary in the listing grid.
+/// Grid card displaying product thumbnail, discount badge, category, title,
+/// price, and star rating.
 class ProductCard extends StatelessWidget {
   const ProductCard({
     super.key,
@@ -36,6 +38,7 @@ class ProductCard extends StatelessWidget {
                   Container(
                     color: AppTheme.imageBackground,
                     padding: const EdgeInsets.all(10),
+                    // Hero tag matches the first image in ImageGallery for smooth animation.
                     child: Hero(
                       tag: 'product-image-${product.id}',
                       child: AppNetworkImage(
@@ -44,6 +47,7 @@ class ProductCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // Show red discount pill only for discounts >= 1%.
                   if (showDiscount)
                     Positioned(
                       top: 8,

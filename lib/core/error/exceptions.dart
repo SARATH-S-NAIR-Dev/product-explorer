@@ -1,6 +1,6 @@
 import '../constants/app_strings.dart';
 
-/// Base exception for data-layer errors before mapping to domain failures.
+/// Base exception thrown by the data layer before being mapped to a [Failure].
 abstract class AppException implements Exception {
   const AppException(this.message);
 
@@ -10,21 +10,21 @@ abstract class AppException implements Exception {
   String toString() => '$runtimeType: $message';
 }
 
-/// Thrown when the remote server returns a non-2xx response or invalid payload.
+/// Thrown when the API returns an HTTP error (e.g., 404/500) or empty body.
 class ServerException extends AppException {
   const ServerException(super.message, {this.statusCode});
 
   final int? statusCode;
 }
 
-/// Thrown when the device has no network connectivity or the request times out.
+/// Thrown when there is no internet connection or a request times out.
 class NetworkException extends AppException {
   const NetworkException([
     super.message = AppStrings.networkConnectionError,
   ]);
 }
 
-/// Thrown when reading from or writing to local cache fails or cache is empty.
+/// Thrown when local cache has no saved entry or cannot be decoded.
 class CacheException extends AppException {
   const CacheException([super.message = AppStrings.noSavedData]);
 }

@@ -13,6 +13,8 @@ class RatingBadge extends StatelessWidget {
   final double rating;
   final int? reviewCount;
 
+  /// Picks green (>= 4.0), amber (>= 2.5), or red (< 2.5) based on the
+  /// rounded 1-decimal rating shown on screen.
   (Color accent, Color text) _colorsForRating(double displayRating) {
     if (displayRating >= 4.0) {
       return (AppTheme.ratingHighColor, AppTheme.ratingHighTextColor);
@@ -25,6 +27,7 @@ class RatingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Compare using the rounded display string so "4.0" always renders green.
     final displayText = rating.toStringAsFixed(1);
     final displayRating = double.parse(displayText);
     final (accentColor, textColor) = _colorsForRating(displayRating);

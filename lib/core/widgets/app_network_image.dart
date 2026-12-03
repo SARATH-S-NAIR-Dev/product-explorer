@@ -5,7 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import '../theme/app_theme.dart';
 
 /// Reusable network image widget with disk caching, shimmer placeholder,
-/// and graceful error fallback.
+/// and a clean fallback icon when the URL is empty or fails to load.
 class AppNetworkImage extends StatelessWidget {
   const AppNetworkImage({
     super.key,
@@ -24,6 +24,7 @@ class AppNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Show fallback immediately if no URL was provided, otherwise load & cache.
     final Widget child = imageUrl.isEmpty
         ? _buildFallback(context)
         : CachedNetworkImage(
@@ -43,6 +44,7 @@ class AppNetworkImage extends StatelessWidget {
             errorWidget: (context, _, _) => _buildFallback(context),
           );
 
+    // Apply rounded corners only when borderRadius is specified.
     if (borderRadius != null) {
       return ClipRRect(
         borderRadius: borderRadius!,
@@ -52,6 +54,7 @@ class AppNetworkImage extends StatelessWidget {
     return child;
   }
 
+  /// Placeholder shown when an image URL is missing or fails to load.
   Widget _buildFallback(BuildContext context) {
     return Container(
       width: width,

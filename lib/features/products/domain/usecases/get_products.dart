@@ -4,11 +4,13 @@ import '../../../../core/error/result.dart';
 import '../entities/product.dart';
 import '../repositories/product_repository.dart';
 
+/// Use case that loads a paginated or searched list of products.
 class GetProducts {
   const GetProducts(this._repository);
 
   final ProductRepository _repository;
 
+  /// Callable method so the BLoC can invoke `getProducts(params)`.
   Future<Result<PaginatedProducts>> call(GetProductsParams params) {
     return _repository.getProducts(
       limit: params.limit,
@@ -18,6 +20,7 @@ class GetProducts {
   }
 }
 
+/// Input parameters for [GetProducts].
 class GetProductsParams extends Equatable {
   const GetProductsParams({
     this.limit = 20,

@@ -5,21 +5,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_strings.dart';
 import '../error/exceptions.dart';
 
-/// Shared local key-value storage helper wrapping [SharedPreferences] with
-/// JSON serialization and consistent [CacheException] handling.
+/// Shared local key-value storage wrapper around [SharedPreferences] that
+/// handles JSON encoding/decoding and throws [CacheException] on errors.
 class LocalStorageClient {
   const LocalStorageClient(this._prefs);
 
   final SharedPreferences _prefs;
 
-  /// Serializes [json] and persists it under [key].
+  /// Converts [json] into a JSON string and saves it under [key].
   Future<void> writeJson(String key, Map<String, dynamic> json) async {
     await _prefs.setString(key, jsonEncode(json));
   }
 
-  /// Reads and decodes a JSON object stored under [key].
+  /// Reads and decodes a JSON map stored under [key].
   ///
-  /// Throws [CacheException] when no value exists or decoding fails.
+  /// Throws [CacheException] when nothing is saved or the JSON is invalid.
   Map<String, dynamic> readJson(String key) {
     final raw = _prefs.getString(key);
     if (raw == null) {

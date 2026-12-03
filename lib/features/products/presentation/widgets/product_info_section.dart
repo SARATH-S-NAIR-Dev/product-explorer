@@ -127,6 +127,7 @@ class ProductInfoSection extends StatelessWidget {
   }
 }
 
+/// Small rounded pill badge used for category and brand labels.
 class _InfoPill extends StatelessWidget {
   const _InfoPill({
     required this.label,
@@ -158,6 +159,7 @@ class _InfoPill extends StatelessWidget {
   }
 }
 
+/// Color-coded stock availability pill (green, amber for low stock, red for 0).
 class _StockPill extends StatelessWidget {
   const _StockPill({
     required this.stock,
@@ -200,6 +202,7 @@ class _StockPill extends StatelessWidget {
   }
 }
 
+/// Card listing optional warranty, shipping, and return policy rows.
 class _AdditionalInfoCard extends StatelessWidget {
   const _AdditionalInfoCard({required this.product});
 

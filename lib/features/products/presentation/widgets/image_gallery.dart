@@ -4,6 +4,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_network_image.dart';
 
 /// Swipeable product image gallery with page indicator dots and Hero support.
+/// Swipeable product image gallery with page indicator dots and Hero animation.
 class ImageGallery extends StatefulWidget {
   const ImageGallery({
     super.key,
@@ -37,6 +38,7 @@ class _ImageGalleryState extends State<ImageGallery> {
     final images = widget.images;
     final theme = Theme.of(context);
 
+    // Render a placeholder box if the product has no images at all.
     if (images.isEmpty) {
       return Container(
         height: widget.height,
@@ -73,6 +75,7 @@ class _ImageGalleryState extends State<ImageGallery> {
                 ),
               );
 
+              // Animate the first image with Hero to match ProductCard.
               if (index == 0) {
                 return Hero(
                   tag: 'product-image-${widget.productId}',
@@ -82,6 +85,7 @@ class _ImageGalleryState extends State<ImageGallery> {
               return imageWidget;
             },
           ),
+          // Show numeric counter & indicator dots only when there are 2+ images.
           if (images.length > 1) ...[
             Positioned(
               top: 12,

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:product_explorer/core/error/result.dart';
 import 'package:product_explorer/core/theme/app_theme.dart';
+import 'package:product_explorer/core/widgets/state_views.dart';
 import 'package:product_explorer/features/products/domain/entities/product.dart';
 import 'package:product_explorer/features/products/domain/repositories/product_repository.dart';
 import 'package:product_explorer/features/products/domain/usecases/get_product_detail.dart';
@@ -27,9 +28,27 @@ const _product = Product(
 );
 
 class _FakeDetailRepo implements ProductRepository {
+  bool fromCache = false;
+
   @override
-  Future<Result<Product>> getProductById(int id) async =>
-      const Success(_product);
+  Future<Result<Product>> getProductById(int id) async => Success(
+        Product(
+          id: _product.id,
+          title: _product.title,
+          description: _product.description,
+          category: _product.category,
+          price: _product.price,
+          discountPercentage: _product.discountPercentage,
+          rating: _product.rating,
+          stock: _product.stock,
+          brand: _product.brand,
+          warrantyInformation: _product.warrantyInformation,
+          availabilityStatus: _product.availabilityStatus,
+          images: _product.images,
+          thumbnail: _product.thumbnail,
+          isFromCache: fromCache,
+        ),
+      );
 
   @override
   Future<Result<PaginatedProducts>> getProducts({
@@ -65,5 +84,32 @@ void main() {
     expect(find.text('4.5'), findsOneWidget);
     expect(find.text('Long-lasting volumizing mascara.'), findsOneWidget);
     expect(find.text('1 week warranty'), findsOneWidget);
+    expect(find.byType(OfflineBanner), findsNothing);
+  });
+
+  testWidgets('shows OfflineBanner when loaded from cache and hides on retry',
+      (tester) async {
+    final repo = _FakeDetailRepo()..fromCache = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: BlocProvider(
+          create: (_) => ProductDetailBloc(
+            getProductDetail: GetProductDetail(repo),
+          )..add(const LoadProductDetail(1)),
+          child: const ProductDetailPage(productId: 1),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(OfflineBanner), findsOneWidget);
+    expect(find.text('No internet connection'), findsOneWidget);
+
+    repo.fromCache = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+
+    expect(find.byType(OfflineBanner), findsNothing);
   });
 }

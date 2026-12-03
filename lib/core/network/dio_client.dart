@@ -5,12 +5,13 @@ import '../constants/api_constants.dart';
 import '../constants/app_strings.dart';
 import '../error/exceptions.dart';
 
-/// Configured HTTP client wrapping [Dio] with consistent [AppException] mapping.
+/// Configured HTTP client wrapping [Dio] with unified [AppException] mapping.
 class DioClient {
   DioClient([Dio? dio]) : _dio = dio ?? _createDio();
 
   final Dio _dio;
 
+  /// Builds the default [Dio] instance with base URL, timeouts, and logging.
   static Dio _createDio() {
     final dio = Dio(
       BaseOptions(
@@ -24,6 +25,7 @@ class DioClient {
       ),
     );
 
+    // Log request/response summaries only in debug mode.
     if (kDebugMode) {
       dio.interceptors.add(
         LogInterceptor(
@@ -37,7 +39,9 @@ class DioClient {
     return dio;
   }
 
-  /// Performs a GET request to [path] and returns the decoded JSON object.
+  /// Sends a GET request to [path] and returns the decoded JSON map.
+  ///
+  /// Throws [NetworkException] or [ServerException] if the call fails.
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -53,10 +57,12 @@ class DioClient {
       }
       return data;
     } on DioException catch (e) {
+      // Translate Dio-specific errors into app-level data exceptions.
       throw _mapDioException(e);
     }
   }
 
+  /// Maps low-level [DioException] types into [NetworkException] or [ServerException].
   AppException _mapDioException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
@@ -67,9 +73,8 @@ class DioClient {
         return const NetworkException();
       case DioExceptionType.badResponse:
         final status = e.response?.statusCode;
-        final message = status == 404
-            ? AppStrings.notFoundError
-            : AppStrings.serverError;
+        final message =
+            status == 404 ? AppStrings.notFoundError : AppStrings.serverError;
         return ServerException(message, statusCode: status);
       case DioExceptionType.cancel:
         return const ServerException(AppStrings.requestCancelled);

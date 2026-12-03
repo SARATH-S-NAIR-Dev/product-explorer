@@ -2,6 +2,7 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/product_model.dart';
 
+/// Contract for fetching raw product JSON models from the remote API.
 abstract class ProductRemoteDataSource {
   Future<PaginatedProductsModel> getProducts({
     int limit = ApiConstants.defaultPageSize,
@@ -12,6 +13,7 @@ abstract class ProductRemoteDataSource {
   Future<ProductModel> getProductById(int id);
 }
 
+/// Remote data source implementation backed by [DioClient].
 class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
   const ProductRemoteDataSourceImpl(this._dioClient);
 
@@ -26,6 +28,7 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
     final trimmedQuery = query?.trim();
     final hasQuery = trimmedQuery != null && trimmedQuery.isNotEmpty;
 
+    // Switch between the search endpoint and standard list endpoint.
     final data = await _dioClient.get(
       hasQuery
           ? ApiConstants.searchProductsEndpoint

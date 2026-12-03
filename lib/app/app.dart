@@ -9,7 +9,7 @@ import '../features/products/presentation/bloc/product_list/product_list_event.d
 import 'di/injection_container.dart';
 import 'router/app_router.dart';
 
-/// Root widget configuring global providers, theme, and routing.
+/// Root widget that configures global BLoC state, Material theme, and routing.
 class ProductExplorerApp extends StatefulWidget {
   const ProductExplorerApp({super.key});
 
@@ -18,16 +18,20 @@ class ProductExplorerApp extends StatefulWidget {
 }
 
 class _ProductExplorerAppState extends State<ProductExplorerApp> {
+  // Create the GoRouter once in State so rebuilds don't reset navigation history.
   late final GoRouter _router = AppRouter.createRouter();
 
   @override
   void dispose() {
+    // Clean up the router when the root widget is disposed.
     _router.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // Provide ProductListBloc at the root so product list state stays alive
+    // when navigating to the detail screen and returning.
     return BlocProvider<ProductListBloc>(
       create: (_) => sl<ProductListBloc>()..add(const LoadProducts()),
       child: MaterialApp.router(

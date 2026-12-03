@@ -1,5 +1,7 @@
 import '../../domain/entities/product.dart';
 
+/// Data-layer DTO for a product; handles JSON parsing/serialization and
+/// converts to a pure [Product] domain entity via [toEntity].
 class ProductModel {
   const ProductModel({
     required this.id,
@@ -47,6 +49,7 @@ class ProductModel {
   final List<String> images;
   final String thumbnail;
 
+  /// Parses a JSON map from DummyJSON API or local cache into [ProductModel].
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
       id: (json['id'] as num).toInt(),
@@ -88,6 +91,7 @@ class ProductModel {
     );
   }
 
+  /// Converts this model back to a JSON map for local caching.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -117,7 +121,8 @@ class ProductModel {
     };
   }
 
-  Product toEntity() {
+  /// Maps this data model into a clean [Product] entity for domain/UI.
+  Product toEntity({bool isFromCache = false}) {
     return Product(
       id: id,
       title: title,
@@ -140,10 +145,12 @@ class ProductModel {
       minimumOrderQuantity: minimumOrderQuantity,
       images: images,
       thumbnail: thumbnail,
+      isFromCache: isFromCache,
     );
   }
 }
 
+/// Data-layer DTO for [ProductDimensions].
 class ProductDimensionsModel {
   const ProductDimensionsModel({
     required this.width,
@@ -173,6 +180,7 @@ class ProductDimensionsModel {
       ProductDimensions(width: width, height: height, depth: depth);
 }
 
+/// Data-layer DTO for [ProductReview].
 class ProductReviewModel {
   const ProductReviewModel({
     required this.rating,
@@ -217,6 +225,7 @@ class ProductReviewModel {
       );
 }
 
+/// Data-layer DTO representing a paginated `/products` API response.
 class PaginatedProductsModel {
   const PaginatedProductsModel({
     required this.products,

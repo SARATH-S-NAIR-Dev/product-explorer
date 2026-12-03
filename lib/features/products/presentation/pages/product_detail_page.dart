@@ -10,6 +10,7 @@ import '../bloc/product_detail/product_detail_state.dart';
 import '../widgets/image_gallery.dart';
 import '../widgets/product_info_section.dart';
 
+/// Detail screen showing product gallery, pricing, description, and info.
 class ProductDetailPage extends StatelessWidget {
   const ProductDetailPage({super.key, this.productId});
 
@@ -50,7 +51,27 @@ class ProductDetailPage extends StatelessWidget {
               );
 
             case ProductDetailStatus.loaded:
-              return _ResponsiveDetailBody(product: state.product!);
+              return Column(
+                children: [
+                  if (state.isOffline)
+                    OfflineBanner(
+                      onRetry: () {
+                        final id = productId ?? state.product?.id;
+                        if (id != null) {
+                          context.read<ProductDetailBloc>().add(
+                                LoadProductDetail(
+                                  id,
+                                  initialProduct: state.product,
+                                ),
+                              );
+                        }
+                      },
+                    ),
+                  Expanded(
+                    child: _ResponsiveDetailBody(product: state.product!),
+                  ),
+                ],
+              );
           }
         },
       ),
@@ -58,6 +79,8 @@ class ProductDetailPage extends StatelessWidget {
   }
 }
 
+/// Switches between side-by-side layout on wide screens and stacked layout
+/// on narrow mobile screens.
 class _ResponsiveDetailBody extends StatelessWidget {
   const _ResponsiveDetailBody({required this.product});
 

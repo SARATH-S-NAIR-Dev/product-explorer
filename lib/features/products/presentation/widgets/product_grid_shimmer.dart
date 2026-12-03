@@ -3,7 +3,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
-/// Responsive grid delegate shared between product listing and shimmer.
+/// Responsive grid configuration shared by the product list and loading shimmer.
 SliverGridDelegateWithFixedCrossAxisCount productGridDelegate(double width) {
   final int crossAxisCount;
   final double childAspectRatio;
@@ -30,7 +30,7 @@ SliverGridDelegateWithFixedCrossAxisCount productGridDelegate(double width) {
   );
 }
 
-/// Shimmer skeleton grid displayed while products are loading.
+/// Animated shimmer skeleton grid shown while products are loading.
 class ProductGridShimmer extends StatelessWidget {
   const ProductGridShimmer({super.key, this.itemCount = 6});
 

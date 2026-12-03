@@ -8,6 +8,7 @@ import '../../../domain/usecases/get_products.dart';
 import 'product_list_event.dart';
 import 'product_list_state.dart';
 
+/// Manages loading, searching, refreshing, and paginating the product list.
 class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
   ProductListBloc({required this._getProducts})
       : super(const ProductListState()) {
@@ -18,10 +19,12 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
 
   final GetProducts _getProducts;
 
+  /// Handles initial load and pull-to-refresh.
   Future<void> _onLoadProducts(
     LoadProducts event,
     Emitter<ProductListState> emit,
   ) async {
+    // Keep existing items visible during pull-to-refresh; show shimmer otherwise.
     if (!event.refresh || state.status != ProductListStatus.loaded) {
       emit(state.copyWith(
         status: ProductListStatus.loading,
@@ -32,11 +35,13 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     await _fetchFirstPage(emit);
   }
 
+  /// Handles search queries entered by the user.
   Future<void> _onSearchProducts(
     SearchProducts event,
     Emitter<ProductListState> emit,
   ) async {
     final normalized = event.query.trim();
+    // Skip duplicate fetch if the same query is already loaded.
     if (normalized == state.searchQuery &&
         state.status == ProductListStatus.loaded) {
       return;
@@ -51,10 +56,12 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     await _fetchFirstPage(emit);
   }
 
+  /// Appends the next page of products when scrolling near the bottom.
   Future<void> _onLoadMoreProducts(
     LoadMoreProducts event,
     Emitter<ProductListState> emit,
   ) async {
+    // Ignore if not loaded, already at the end, or another page is in flight.
     if (state.status != ProductListStatus.loaded ||
         state.hasReachedMax ||
         state.isLoadingMore) {
@@ -81,10 +88,12 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
           isOffline: data.isFromCache,
         ));
       case FailureResult<PaginatedProducts>():
+        // Stop the bottom spinner without wiping already loaded products.
         emit(state.copyWith(isLoadingMore: false));
     }
   }
 
+  /// Shared helper to fetch page 0 for either normal browsing or search.
   Future<void> _fetchFirstPage(Emitter<ProductListState> emit) async {
     final result = await _getProducts(
       GetProductsParams(
