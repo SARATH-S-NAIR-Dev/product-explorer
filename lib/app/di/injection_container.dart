@@ -1,0 +1,60 @@
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/network/dio_client.dart';
+import '../../core/storage/local_storage_client.dart';
+import '../../features/products/data/datasources/product_local_data_source.dart';
+import '../../features/products/data/datasources/product_remote_data_source.dart';
+import '../../features/products/data/repositories/product_repository_impl.dart';
+import '../../features/products/domain/repositories/product_repository.dart';
+import '../../features/products/domain/usecases/get_product_detail.dart';
+import '../../features/products/domain/usecases/get_products.dart';
+import '../../features/products/presentation/bloc/product_detail/product_detail_bloc.dart';
+import '../../features/products/presentation/bloc/product_list/product_list_bloc.dart';
+
+/// Global service locator instance.
+final sl = GetIt.instance;
+
+/// Composition root that initializes application-wide dependencies.
+Future<void> initDependencies() async {
+  await _registerCore();
+  _registerProducts();
+}
+
+Future<void> _registerCore() async {
+  final prefs = await SharedPreferences.getInstance();
+  sl
+    ..registerLazySingleton<SharedPreferences>(() => prefs)
+    ..registerLazySingleton<LocalStorageClient>(
+      () => LocalStorageClient(sl<SharedPreferences>()),
+    )
+    ..registerLazySingleton<DioClient>(DioClient.new);
+}
+
+void _registerProducts() {
+  sl
+    // Data sources
+    ..registerLazySingleton<ProductRemoteDataSource>(
+      () => ProductRemoteDataSourceImpl(sl<DioClient>()),
+    )
+    ..registerLazySingleton<ProductLocalDataSource>(
+      () => ProductLocalDataSourceImpl(sl<LocalStorageClient>()),
+    )
+    // Repository
+    ..registerLazySingleton<ProductRepository>(
+      () => ProductRepositoryImpl(
+        remoteDataSource: sl<ProductRemoteDataSource>(),
+        localDataSource: sl<ProductLocalDataSource>(),
+      ),
+    )
+    // Use cases
+    ..registerLazySingleton(() => GetProducts(sl<ProductRepository>()))
+    ..registerLazySingleton(() => GetProductDetail(sl<ProductRepository>()))
+    // BLoCs
+    ..registerFactory(
+      () => ProductListBloc(getProducts: sl<GetProducts>()),
+    )
+    ..registerFactory(
+      () => ProductDetailBloc(getProductDetail: sl<GetProductDetail>()),
+    );
+}
